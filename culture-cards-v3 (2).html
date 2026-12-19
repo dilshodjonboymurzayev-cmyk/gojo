@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Culture and Language Cards</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --bg: #ffffff;
+      --text: #111111;
+      --muted: #6b6b6b;
+      --line: #e4e4e4;
+      --fill: #111111;
+      --on-fill: #ffffff;
+      --soft: #f5f5f5;
+      --spoke: #111111;
+      --pass: #6b6b6b;
+    }
+
+    body.hc {
+      --bg: #000000;
+      --text: #ffffff;
+      --muted: #ffff00;
+      --line: #ffffff;
+      --fill: #ffff00;
+      --on-fill: #000000;
+      --soft: #000000;
+      --spoke: #00ff66;
+      --pass: #ff7070;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 20px 40px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin: 8px 0 0;
+      text-align: center;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 0;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--text);
+      border-radius: 8px;
+    }
+
+    button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    button:active:not(:disabled) {
+      opacity: 0.7;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .toolbar button {
+      flex: 1;
+      padding: 10px 6px;
+      font-size: 0.95rem;
+    }
+
+    .toolbar button[aria-pressed="true"] {
+      background: var(--fill);
+      color: var(--on-fill);
+    }
+
+    /* Stats */
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+
+    .stats strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Card */
+    .card {
+      min-height: 280px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .card-image svg {
+      width: 56px;
+      height: 56px;
+      display: block;
+      stroke: var(--text);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .category {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .question {
+      font-size: 1.3rem;
+      line-height: 1.45;
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .placeholder {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    /* Helpful words */
+    .words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 4px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .words li {
+      font-size: 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 12px;
+      background: var(--soft);
+    }
+
+    .words-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Verdict: symbol and word, never colour alone */
+    .verdict {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .verdict.spoke { color: var(--spoke); }
+    .verdict.pass { color: var(--pass); }
+
+    .verdict-note {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    /* Mark buttons */
+    .mark-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .mark-btn {
+      flex: 1;
+      font-size: 1.05rem;
+      padding: 16px 10px;
+    }
+
+    .mark-btn.spoke {
+      background: var(--fill);
+      color: var(--on-fill);
+    }
+
+    /* History */
+    .history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 28px;
+    }
+
+    .hist-item {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .hist-item.spoke { color: var(--spoke); border-color: var(--spoke); }
+    .hist-item.pass { color: var(--pass); }
+
+    .counter {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .big-btn {
+      width: 100%;
+      font-size: 1.1rem;
+      padding: 16px;
+    }
+
+    .big-btn.primary {
+      background: var(--fill);
+      color: var(--on-fill);
+    }
+
+    /* Results */
+    .results-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .results-count {
+      font-size: 2.2rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .results-summary {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .results-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+      width: 100%;
+      text-align: left;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .results-list li {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .results-list .mark {
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .results-list .mark.spoke { color: var(--spoke); }
+    .results-list .mark.pass { color: var(--pass); }
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+
+    <div class="toolbar">
+      <button id="smallerBtn" aria-label="Smaller text">A−</button>
+      <button id="normalBtn" aria-label="Normal text">A</button>
+      <button id="biggerBtn" aria-label="Larger text">A+</button>
+      <button id="contrastBtn" aria-pressed="false">Contrast</button>
+    </div>
+
+    <div>
+      <h1>Culture and Language Learning</h1>
+      <p class="sub">Draw a card, share your opinion, and use the words that help you.</p>
+    </div>
+
+    <div class="stats">
+      <div>Spoken <strong id="spokenCount">0</strong></div>
+      <div>Done <strong id="answered">0</strong> / <strong id="total">0</strong></div>
+      <div>Time <strong id="timer">--</strong></div>
+    </div>
+
+    <div class="card" id="card">
+      <div class="placeholder">Your question will appear here</div>
+    </div>
+
+    <div class="mark-row">
+      <button class="mark-btn spoke" id="spokeBtn" disabled>✓ I spoke</button>
+      <button class="mark-btn" id="passBtn" disabled>✗ Pass</button>
+    </div>
+
+    <div class="history" id="history" aria-label="Your cards"></div>
+
+    <div class="counter" id="counter"></div>
+
+    <button class="big-btn primary" id="drawBtn">Draw a card</button>
+    <button class="big-btn" id="resetBtn">Reshuffle deck</button>
+
+  </div>
+
+  <script>
+    const TIME_LIMIT = 60;
+
+    // Each card: an opinion question plus words and phrases students can use.
+    // There are no right or wrong answers.
+    const cards = [
+      { category: "Culture", text: "What is one custom from your home culture that surprises people from other countries?",
+        words: ["tradition", "custom", "I grew up with…", "people usually…", "it surprises people because…"] },
+      { category: "Culture", text: "Which holiday would you most like to explain to someone who has never seen it?",
+        words: ["celebration", "family gathering", "in my family we…", "the meaning is…", "it is important because…"] },
+      { category: "Culture", text: "How do greetings differ between your country and the country whose language you are learning?",
+        words: ["formal", "casual", "a handshake", "a hug", "in contrast", "whereas"] },
+      { category: "Culture", text: "What food says a lot about your culture? How would you describe it to a foreigner?",
+        words: ["traditional dish", "ingredients", "flavour", "I would describe it as…", "it is usually served…"] },
+      { category: "Culture", text: "Is there a gesture or behaviour that is polite in one culture but not in another?",
+        words: ["polite", "rude", "gesture", "depends on the place", "for some people…", "I think it depends on…"] },
+      { category: "Culture", text: "How important is punctuality in your culture?",
+        words: ["on time", "late", "respect", "flexible", "in my opinion…", "compared with…"] },
+      { category: "Language", text: "Which word from another language do you think cannot be translated well into English?",
+        words: ["translate", "meaning", "nuance", "the closest word is…", "it carries the idea of…"] },
+      { category: "Language", text: "Does learning a language mean learning a new way of thinking?",
+        words: ["perspective", "worldview", "I believe…", "on the other hand…", "for example…"] },
+      { category: "Language", text: "What is the most useful phrase a beginner can learn first, and why?",
+        words: ["useful", "everyday", "I think beginners should learn…", "because it helps you…", "in daily life"] },
+      { category: "Language", text: "When you speak a second language, do you feel like a different person?",
+        words: ["personality", "confident", "shy", "I feel more…", "when I speak…", "it changes how I…"] },
+      { category: "Language", text: "Should learners aim to sound like a native speaker, or is a clear accent enough?",
+        words: ["accent", "fluency", "intelligible", "native speaker", "I would prefer…", "it matters because…"] },
+      { category: "Language", text: "Which is harder for you to learn: vocabulary, grammar, or pronunciation?",
+        words: ["vocabulary", "grammar", "pronunciation", "the hardest part is…", "I find it difficult because…"] },
+      { category: "Identity", text: "Does your native language shape how you express emotions?",
+        words: ["emotion", "express", "feelings", "my language allows me to…", "I find it easier to say…"] },
+      { category: "Identity", text: "Have you ever felt judged for your accent or for how you speak?",
+        words: ["judged", "accent", "confidence", "I felt…", "it made me…", "I responded by…"] },
+      { category: "Identity", text: "Would you change your name, or how you pronounce it, to fit in abroad?",
+        words: ["identity", "pronounce", "belong", "I would not…", "I would consider…", "it depends on…"] },
+      { category: "Identity", text: "What does it mean to be bilingual?",
+        words: ["bilingual", "fluent", "background", "I think being bilingual means…", "it is not only about…"] },
+      { category: "Learning", text: "What is a mistake you made in a foreign language that was funny?",
+        words: ["mistake", "misunderstanding", "embarrassing", "I said…instead of…", "everyone laughed"] },
+      { category: "Learning", text: "Which is better for learning: living in the country, studying online, or practising with a partner?",
+        words: ["immersion", "flexible", "motivation", "I would choose…", "the advantage is…", "the disadvantage is…"] },
+      { category: "Learning", text: "What movie, song, or show in a foreign language has helped you learn the most?",
+        words: ["subtitles", "lyrics", "characters", "I learned…", "it helped me with…"] },
+      { category: "Learning", text: "How do you keep your motivation when progress feels slow?",
+        words: ["motivation", "goal", "routine", "I keep myself going by…", "small steps", "I remind myself…"] },
+      { category: "Learning", text: "What advice would you give to someone starting to learn a language today?",
+        words: ["advice", "practise", "be patient", "I would tell them to…", "the most important thing is…"] },
+      { category: "Learning", text: "Should language classrooms focus more on real conversation or on exam skills?",
+        words: ["communication", "exam", "practical", "I believe classrooms should…", "however…", "a balance of…"] }
+    ];
+
+    // Simple line drawings, one per category
+    const icons = {
+      Culture: `<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="20"/><ellipse cx="28" cy="28" rx="8" ry="20"/><line x1="8" y1="28" x2="48" y2="28"/></svg>`,
+      Language: `<svg viewBox="0 0 56 56"><path d="M8 12h30v20H20l-8 7v-7H8z"/><path d="M48 24H40v12h-4l-6 5v-5h-4"/></svg>`,
+      Identity: `<svg viewBox="0 0 56 56"><circle cx="28" cy="20" r="9"/><path d="M10 48c2-10 10-14 18-14s16 4 18 14"/></svg>`,
+      Learning: `<svg viewBox="0 0 56 56"><path d="M28 16C22 11 14 10 8 12v32c6-2 14-1 20 4 6-5 14-6 20-4V12c-6-2-14-1-20 4z"/><line x1="28" y1="16" x2="28" y2="48"/></svg>`
+    };
+
+    const sizes = [14, 16, 19, 22];
+    let sizeIndex = 1;
+
+    let deck = [];
+    let current = null;
+    let marked = false;
+    let history = [];
+    let spoken = 0;
+    let timeLeft = 0;
+    let timerId = null;
+
+    const cardEl = document.getElementById("card");
+    const counterEl = document.getElementById("counter");
+    const drawBtn = document.getElementById("drawBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const spokeBtn = document.getElementById("spokeBtn");
+    const passBtn = document.getElementById("passBtn");
+    const historyEl = document.getElementById("history");
+    const spokenEl = document.getElementById("spokenCount");
+    const answeredEl = document.getElementById("answered");
+    const totalEl = document.getElementById("total");
+    const timerEl = document.getElementById("timer");
+    const contrastBtn = document.getElementById("contrastBtn");
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // Text size
+    function applySize() {
+      document.documentElement.style.fontSize = sizes[sizeIndex] + "px";
+    }
+
+    document.getElementById("smallerBtn").addEventListener("click", () => {
+      if (sizeIndex > 0) sizeIndex--;
+      applySize();
+    });
+    document.getElementById("normalBtn").addEventListener("click", () => {
+      sizeIndex = 1;
+      applySize();
+    });
+    document.getElementById("biggerBtn").addEventListener("click", () => {
+      if (sizeIndex < sizes.length - 1) sizeIndex++;
+      applySize();
+    });
+
+    // High contrast
+    contrastBtn.addEventListener("click", () => {
+      const on = document.body.classList.toggle("hc");
+      contrastBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    // Timer
+    function startTimer() {
+      stopTimer();
+      timeLeft = TIME_LIMIT;
+      updateTimer();
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+        if (timeLeft <= 0) {
+          record(false, "time");
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function updateTimer() {
+      timerEl.textContent = timerId !== null ? timeLeft + "s" : "--";
+    }
+
+    function updateStats() {
+      spokenEl.textContent = spoken;
+      answeredEl.textContent = history.length;
+      totalEl.textContent = cards.length;
+    }
+
+    function updateButtons() {
+      const active = current !== null && !marked;
+      spokeBtn.disabled = !active;
+      passBtn.disabled = !active;
+    }
+
+    function updateCounter() {
+      counterEl.textContent = deck.length + " cards left in the deck";
+    }
+
+    function renderHistory() {
+      historyEl.textContent = "";
+      history.forEach((item, i) => {
+        const span = document.createElement("span");
+        span.className = "hist-item " + (item.spoke ? "spoke" : "pass");
+        span.textContent = item.spoke ? "✓" : "✗";
+        span.setAttribute("aria-label", "Card " + (i + 1) + ": " + (item.spoke ? "spoke" : "passed"));
+        span.title = item.text;
+        historyEl.appendChild(span);
+      });
+    }
+
+    function showPlaceholder(message) {
+      cardEl.textContent = "";
+      const div = document.createElement("div");
+      div.className = "placeholder";
+      div.textContent = message;
+      cardEl.appendChild(div);
+    }
+
+    function renderQuestion(card) {
+      cardEl.textContent = "";
+
+      const icon = document.createElement("div");
+      icon.className = "card-image";
+      icon.innerHTML = icons[card.category]; // built-in trusted SVG only
+
+      const cat = document.createElement("div");
+      cat.className = "category";
+      cat.textContent = card.category;
+
+      const q = document.createElement("p");
+      q.className = "question";
+      q.textContent = card.text;
+
+      const label = document.createElement("div");
+      label.className = "words-label";
+      label.textContent = "Words you could use";
+
+      const list = document.createElement("ul");
+      list.className = "words";
+      card.words.forEach(w => {
+        const li = document.createElement("li");
+        li.textContent = w;
+        list.appendChild(li);
+      });
+
+      cardEl.appendChild(icon);
+      cardEl.appendChild(cat);
+      cardEl.appendChild(q);
+      cardEl.appendChild(label);
+      cardEl.appendChild(list);
+    }
+
+    function renderVerdict(spoke, reason) {
+      const v = document.createElement("div");
+      v.className = "verdict " + (spoke ? "spoke" : "pass");
+      v.setAttribute("role", "status");
+      v.textContent = spoke ? "✓ Spoken" : "✗ Passed";
+
+      if (reason === "time") {
+        const note = document.createElement("span");
+        note.className = "verdict-note";
+        note.textContent = "Time's up";
+        v.appendChild(note);
+      }
+
+      cardEl.appendChild(v);
+    }
+
+    // Recording a card
+    function record(spoke, reason) {
+      if (current === null || marked) return;
+
+      marked = true;
+      stopTimer();
+      if (spoke) spoken++;
+
+      history.push({ text: current.text, spoke: spoke });
+
+      if (deck.length === 0) {
+        showResults();
+        return;
+      }
+
+      renderVerdict(spoke, reason);
+      renderHistory();
+      updateStats();
+      updateButtons();
+      updateTimer();
+    }
+
+    // Results
+    function showResults() {
+      stopTimer();
+      current = null;
+      marked = false;
+
+      const total = history.length;
+
+      cardEl.textContent = "";
+
+      const title = document.createElement("div");
+      title.className = "results-title";
+      title.textContent = "Session complete";
+
+      const count = document.createElement("div");
+      count.className = "results-count";
+      count.textContent = spoken + " / " + total;
+
+      const summary = document.createElement("p");
+      summary.className = "results-summary";
+      summary.textContent = "questions answered out loud";
+
+      const list = document.createElement("ul");
+      list.className = "results-list";
+      history.forEach((item, i) => {
+        const li = document.createElement("li");
+        const mark = document.createElement("span");
+        mark.className = "mark " + (item.spoke ? "spoke" : "pass");
+        mark.textContent = item.spoke ? "✓" : "✗";
+        const text = document.createElement("span");
+        text.textContent = (i + 1) + ". " + item.text;
+        li.appendChild(mark);
+        li.appendChild(text);
+        list.appendChild(li);
+      });
+
+      cardEl.appendChild(title);
+      cardEl.appendChild(count);
+      cardEl.appendChild(summary);
+      cardEl.appendChild(list);
+
+      renderHistory();
+      updateStats();
+      updateButtons();
+      updateTimer();
+      counterEl.textContent = "Deck finished. Tap “Reshuffle deck” to start again.";
+    }
+
+    // Deck actions
+    function reshuffle() {
+      stopTimer();
+      deck = shuffle(cards.slice());
+      current = null;
+      marked = false;
+      history = [];
+      spoken = 0;
+      showPlaceholder("Deck reshuffled. Tap “Draw a card” to start.");
+      renderHistory();
+      updateStats();
+      updateButtons();
+      updateTimer();
+      updateCounter();
+    }
+
+    function drawCard() {
+      // An unanswered card counts as passed
+      if (current !== null && !marked) {
+        record(false, "skip");
+      }
+
+      if (deck.length === 0) {
+        showResults();
+        return;
+      }
+
+      current = deck.pop();
+      marked = false;
+      renderQuestion(current);
+      startTimer();
+      updateStats();
+      updateButtons();
+      updateCounter();
+    }
+
+    spokeBtn.addEventListener("click", () => record(true, null));
+    passBtn.addEventListener("click", () => record(false, null));
+    drawBtn.addEventListener("click", drawCard);
+    resetBtn.addEventListener("click", reshuffle);
+
+    applySize();
+    reshuffle();
+  </script>
+
+</body>
+</html>
